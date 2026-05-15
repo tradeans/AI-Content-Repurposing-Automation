@@ -1,0 +1,1866 @@
+{
+  "name": "n8n Repurposing Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -608,
+        -48
+      ],
+      "id": "426d7672-3a62-45be-8aa2-37f6027a50ce",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "app46sXoEiX7YAKch",
+          "mode": "list",
+          "cachedResultName": "n8n Repurposing",
+          "cachedResultUrl": "https://airtable.com/app46sXoEiX7YAKch"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblgVf2IYeuhm6Lid",
+          "mode": "list",
+          "cachedResultName": "Videos",
+          "cachedResultUrl": "https://airtable.com/app46sXoEiX7YAKch/tblgVf2IYeuhm6Lid"
+        },
+        "filterByFormula": "{Status} = 'Ready'",
+        "returnAll": false,
+        "limit": 5,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        -400,
+        -48
+      ],
+      "id": "2c15a4d1-1f5c-4301-bbdf-be2758d0ea48",
+      "name": "Airtable: Find Ready",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "29BG3X6OXYvjwAAP",
+          "name": "n8n Repurposing"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b998ed25-fdc8-4fc0-9fe2-212905bc95b8",
+              "leftValue": "={{ $json.fields['YouTube URL'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -128,
+        -48
+      ],
+      "id": "7385cde9-8869-4c47-ab70-b2515ee6ee12",
+      "name": "If: Has Records?"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        192,
+        -64
+      ],
+      "id": "ac8ed5ab-b1b6-4a3f-9e73-36e0ee60caf3",
+      "name": "Loop: Process Videos"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "app46sXoEiX7YAKch",
+          "mode": "list",
+          "cachedResultName": "n8n Repurposing",
+          "cachedResultUrl": "https://airtable.com/app46sXoEiX7YAKch"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblgVf2IYeuhm6Lid",
+          "mode": "list",
+          "cachedResultName": "Videos",
+          "cachedResultUrl": "https://airtable.com/app46sXoEiX7YAKch/tblgVf2IYeuhm6Lid"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Video ID": "={{ $json.recordId }}",
+            "Status": "Processing"
+          },
+          "matchingColumns": [
+            "Video ID"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Video ID",
+              "displayName": "Video ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "YouTube URL",
+              "displayName": "YouTube URL",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Ready",
+                  "value": "Ready"
+                },
+                {
+                  "name": "Processing",
+                  "value": "Processing"
+                },
+                {
+                  "name": "Needs Review",
+                  "value": "Needs Review"
+                },
+                {
+                  "name": "Upload",
+                  "value": "Upload"
+                },
+                {
+                  "name": "Published",
+                  "value": "Published"
+                },
+                {
+                  "name": "Error",
+                  "value": "Error"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Transcript",
+              "displayName": "Transcript",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "TikTok Script",
+              "displayName": "TikTok Script",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "TikTok Caption",
+              "displayName": "TikTok Caption",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "TikTok Post URL",
+              "displayName": "TikTok Post URL",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Error Message",
+              "displayName": "Error Message",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Last Updated",
+              "displayName": "Last Updated",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        -64
+      ],
+      "id": "c08d085f-c0af-469f-b05e-9429cc141086",
+      "name": "Update record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "29BG3X6OXYvjwAAP",
+          "name": "n8n Repurposing"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  // Access fields correctly from Airtable structure\n  const url = item.json.fields?.['YouTube URL']?.trim() || '';\n  const recordId = item.json.id; // This is at root level, correct\n  let videoId = null;\n\n  // Robust extraction for all YouTube URL formats\n  const patterns = [\n    /(?:youtube\\.com\\/watch\\?v=|youtu\\.be\\/|youtube\\.com\\/embed\\/|youtube\\.com\\/shorts\\/)([a-zA-Z0-9_-]{11})/,\n    /v=([a-zA-Z0-9_-]{11})/\n  ];\n\n  for (const pattern of patterns) {\n    const match = url.match(pattern);\n    if (match && match[1]) {\n      videoId = match[1];\n      break;\n    }\n  }\n\n  return {\n    json: {\n      recordId: recordId,\n      videoId: videoId,\n      youtubeUrl: url,\n      isValid: !!videoId\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        464,
+        -48
+      ],
+      "id": "a2ec5a6a-4872-434a-b154-65dc37894012",
+      "name": "Code: Extract Video ID"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "bd3947fc-23d6-4e22-af7d-0d04684e0169",
+              "leftValue": "={{ $json.isValid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        704,
+        -48
+      ],
+      "id": "66cac6d0-c77a-48f4-91e8-fd994c5ab282",
+      "name": "If: Valid Video ID?"
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "get",
+        "videoId": "={{ $('Code: Extract Video ID').item.json.videoId }}",
+        "part": [
+          "*",
+          "snippet",
+          "contentDetails"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        1184,
+        -64
+      ],
+      "id": "20692e0c-e50a-4cbe-9920-d142c3d8c828",
+      "name": "Get a video",
+      "retryOnFail": false,
+      "alwaysOutputData": true,
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "OwF00gPKupPnpoZT",
+          "name": "YouTube account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://youtube-info-download-api.p.rapidapi.com/ajax/download.php",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "format",
+              "value": "mp3"
+            },
+            {
+              "name": "=url",
+              "value": "={{ $('Code: Extract Video ID').item.json.youtubeUrl }}"
+            },
+            {
+              "name": "audio_quality",
+              "value": "128"
+            },
+            {
+              "name": "add_info",
+              "value": "1"
+            },
+            {
+              "name": "allow_extended_duration",
+              "value": "1"
+            },
+            {
+              "name": "no_merge",
+              "value": "0"
+            },
+            {
+              "name": "audio_language",
+              "value": "en"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-RapidAPI-Host",
+              "value": "youtube-info-download-api.p.rapidapi.com"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1728,
+        -64
+      ],
+      "id": "c5ec1cc0-bf75-4eaa-9e84-077534f03a28",
+      "name": "HTTP: Initiate Download",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "9whGHvXcaPAvJZHi",
+          "name": "RapidAPi"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2016,
+        -80
+      ],
+      "id": "4ee0f872-9192-4764-8cc3-326161785537",
+      "name": "Wait",
+      "webhookId": "e24c7f2a-89fb-4895-9601-6dcfa11232fa"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('HTTP: Initiate Download').item.json.progress_url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2208,
+        -80
+      ],
+      "id": "9b3f9886-2069-40b8-92c9-aebfd2cb324d",
+      "name": "HTTP Node (Check Progress)",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "fe466632-562f-4ce1-bc9f-1ea9827289a1",
+              "leftValue": "={{ $json.progress }}",
+              "rightValue": 1000,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2464,
+        -96
+      ],
+      "id": "22e44d10-376f-49ce-9bf7-1f84215a0cbd",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.download_url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2576,
+        -336
+      ],
+      "id": "c2cb1946-ecd7-4aa8-9458-e3b5a5d7b296",
+      "name": "HTTP: Download Audio File",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        2848,
+        -352
+      ],
+      "id": "469d5afb-d938-4f40-a702-be00934229eb",
+      "name": "Transcribe a recording",
+      "retryOnFail": false,
+      "credentials": {
+        "openAiApi": {
+          "id": "wtg8ft55EXZq35N7",
+          "name": "OpenAI account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  try {\n    // 1. Extract raw text from OpenAI response\n    const rawText = item.json.output?.[0]?.content?.[0]?.text || \n                    item.json.message?.content || \n                    item.json.completion || \n                    '';\n    \n    // 2. Remove markdown code blocks if present\n    const cleanedText = rawText\n      .replace(/^```json\\s*/i, '')\n      .replace(/^```\\s*/i, '')\n      .replace(/\\s*```$/i, '')\n      .trim();\n    \n    // 3. Parse JSON\n    const parsed = JSON.parse(cleanedText);\n    \n    // 4. Validate required fields\n    if (!parsed.hook || !parsed.script || !parsed.caption) {\n      throw new Error('Missing required fields in AI response');\n    }\n    \n    // 5. Return structured data (preserve recordId from previous nodes)\n    return {\n      json: {\n        recordId: item.json.recordId, // Critical for Airtable update\n        transcript: item.json.text,\n        tiktok_hook: parsed.hook,\n        tiktok_script: parsed.script,\n        tiktok_caption: parsed.caption,\n        visual_directions: parsed.visual_directions || '',\n        title: item.json.title\n      }\n    };\n  } catch (e) {\n    throw new Error('Failed to parse AI output: ' + e.message);\n  }\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3536,
+        -384
+      ],
+      "id": "03a35c1c-5399-4704-a487-dcb8e6172ae5",
+      "name": "Code: Parse AI Output",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "app46sXoEiX7YAKch",
+          "mode": "list",
+          "cachedResultName": "n8n Repurposing",
+          "cachedResultUrl": "https://airtable.com/app46sXoEiX7YAKch"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblgVf2IYeuhm6Lid",
+          "mode": "list",
+          "cachedResultName": "Videos",
+          "cachedResultUrl": "https://airtable.com/app46sXoEiX7YAKch/tblgVf2IYeuhm6Lid"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Video ID": "={{ $('Code: Extract Video ID').item.json.recordId }}",
+            "Title": "={{ $('Get a video').item.json.snippet.title }}",
+            "Status": "Needs Review",
+            "Twitter Script": "={{ $json.tiktok_script }}",
+            "Twitter Caption": "={{ $json.tiktok_caption }}",
+            "Twitter Hook": "={{ $json.tiktok_hook }}"
+          },
+          "matchingColumns": [
+            "Video ID"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Video ID",
+              "displayName": "Video ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "YouTube URL",
+              "displayName": "YouTube URL",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Ready",
+                  "value": "Ready"
+                },
+                {
+                  "name": "Processing",
+                  "value": "Processing"
+                },
+                {
+                  "name": "Needs Review",
+                  "value": "Needs Review"
+                },
+                {
+                  "name": "Upload",
+                  "value": "Upload"
+                },
+                {
+                  "name": "Publishing",
+                  "value": "Publishing"
+                },
+                {
+                  "name": "Error",
+                  "value": "Error"
+                },
+                {
+                  "name": "Published",
+                  "value": "Published"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Twitter Script",
+              "displayName": "Twitter Script",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Twitter Caption",
+              "displayName": "Twitter Caption",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Twitter Hook",
+              "displayName": "Twitter Hook",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Twitter Post URL",
+              "displayName": "Twitter Post URL",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Error Message",
+              "displayName": "Error Message",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Last Updated",
+              "displayName": "Last Updated",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        3840,
+        -400
+      ],
+      "id": "6a3087a1-54c2-48ef-b348-e45282997c67",
+      "name": "Airtable: Save Needs Review",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "29BG3X6OXYvjwAAP",
+          "name": "n8n Repurposing"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0B0JE3L9D3",
+          "mode": "list",
+          "cachedResultName": "repurposing-human-review"
+        },
+        "text": "=📝 New TikTok Draft Ready for Review!\n\n📺 Title: {{ $json.fields.Title }}\n🪝 Hook: {{ $json.fields['Twitter Hook'] }}\n\n🔗 Airtable: https://airtable.com/app46sXoEiX7YAKch/tblgVf2IYeuhm6Lid/{{ $json.id }}\n\n✅ Review the script and set Status to 'Upload' to publish.",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        4112,
+        -416
+      ],
+      "id": "6dbe6117-92de-4232-94b5-c02b8533de99",
+      "name": "Slack: Notify Review",
+      "webhookId": "fe843a9c-adef-42d9-b254-7617e9320d16",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "87ePrDPovzvsfZ9h",
+          "name": "Repurposing"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "app46sXoEiX7YAKch",
+          "mode": "list",
+          "cachedResultName": "n8n Repurposing",
+          "cachedResultUrl": "https://airtable.com/app46sXoEiX7YAKch"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblgVf2IYeuhm6Lid",
+          "mode": "list",
+          "cachedResultName": "Videos",
+          "cachedResultUrl": "https://airtable.com/app46sXoEiX7YAKch/tblgVf2IYeuhm6Lid"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Video ID": "={{ $('Code: Extract Video ID').item.json.recordId }}",
+            "Error Message": "={{ $json.failedNode }}",
+            "Status": "Error"
+          },
+          "matchingColumns": [
+            "Video ID"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Video ID",
+              "displayName": "Video ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "YouTube URL",
+              "displayName": "YouTube URL",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Ready",
+                  "value": "Ready"
+                },
+                {
+                  "name": "Processing",
+                  "value": "Processing"
+                },
+                {
+                  "name": "Needs Review",
+                  "value": "Needs Review"
+                },
+                {
+                  "name": "Upload",
+                  "value": "Upload"
+                },
+                {
+                  "name": "Publishing",
+                  "value": "Publishing"
+                },
+                {
+                  "name": "Error",
+                  "value": "Error"
+                },
+                {
+                  "name": "Published",
+                  "value": "Published"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Twitter Script",
+              "displayName": "Twitter Script",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Twitter Caption",
+              "displayName": "Twitter Caption",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Twitter Hook",
+              "displayName": "Twitter Hook",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Twitter Post URL",
+              "displayName": "Twitter Post URL",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Error Message",
+              "displayName": "Error Message",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Last Updated",
+              "displayName": "Last Updated",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        4336,
+        912
+      ],
+      "id": "95e6ac95-aa7c-4d43-9b36-c043b5abf526",
+      "name": "Airtable: Set Error",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "29BG3X6OXYvjwAAP",
+          "name": "n8n Repurposing"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "numberInputs": 10
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        4112,
+        784
+      ],
+      "id": "fa7f6894-9178-4503-ae06-5047c009687f",
+      "name": "Merge: Error Handler"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0B0JE3L9D3",
+          "mode": "list",
+          "cachedResultName": "repurposing-human-review"
+        },
+        "text": "=❌ Workflow Failed!\n\n📺 Title: {{ $json.title || $json.fields?.Title || 'Unknown' }}\n🚫 Error: {{ $json.fields['Error Message'] }}\n🔗 Airtable: https://airtable.com/app46sXoEiX7YAKch/tblgVf2IYeuhm6Lid/{{ $json.id }}\n\n💡 Fix the issue and reset Status to 'Ready' to retry.",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        4544,
+        912
+      ],
+      "id": "97443a5e-282d-435c-9d17-983d9702e57a",
+      "name": "Send a message",
+      "webhookId": "c57f3476-b8ff-4b12-bfd4-9b6a01c1d737",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "87ePrDPovzvsfZ9h",
+          "name": "Repurposing"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        320
+      ],
+      "id": "0c4c5235-f729-4d68-883b-6ff54f837d62",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7b9ab07d-2f4e-446c-9e36-35154e69c76e",
+              "name": "failedNode",
+              "value": "Error: Get a video Node",
+              "type": "string"
+            },
+            {
+              "id": "428984b6-b855-4d3f-98a4-b4bc01690171",
+              "name": "Video ID",
+              "value": "={{ $('Code: Extract Video ID').item.json.recordId }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1584,
+        480
+      ],
+      "id": "6672f672-488b-4d20-aaa5-71fc3000e7dd",
+      "name": "Error: Get a video Node",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3712a8a0-1f7f-4c83-ac08-41a110d943e4",
+              "name": "failedNode",
+              "value": "Error If: Valid Video ID?",
+              "type": "string"
+            },
+            {
+              "id": "e50c3c88-489a-4007-9f08-7fac74815969",
+              "name": "Video ID",
+              "value": "={{ $('Code: Extract Video ID').item.json.recordId }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1088,
+        656
+      ],
+      "id": "39137972-fd19-4196-bf6b-a42d4ce163d9",
+      "name": "Error: If: Valid Video ID? Node"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7b9ab07d-2f4e-446c-9e36-35154e69c76e",
+              "name": "failedNode",
+              "value": "Error: HTTP: Initiate Download Node",
+              "type": "string"
+            },
+            {
+              "id": "428984b6-b855-4d3f-98a4-b4bc01690171",
+              "name": "Video ID",
+              "value": "={{ $('Code: Extract Video ID').item.json.recordId }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1872,
+        320
+      ],
+      "id": "4f5f39b0-75fa-4ea6-b33e-3deca8012111",
+      "name": "Error: HTTP: Initiate Download Node"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7b9ab07d-2f4e-446c-9e36-35154e69c76e",
+              "name": "failedNode",
+              "value": "Error: HTTP Node (Check Progress) Node",
+              "type": "string"
+            },
+            {
+              "id": "428984b6-b855-4d3f-98a4-b4bc01690171",
+              "name": "Video ID",
+              "value": "={{ $('Code: Extract Video ID').item.json.recordId }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2336,
+        208
+      ],
+      "id": "257f9ed9-84b3-4a55-be0b-d875923dd4ad",
+      "name": "Error: HTTP Node (Check Progress) Node"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7b9ab07d-2f4e-446c-9e36-35154e69c76e",
+              "name": "failedNode",
+              "value": "Error: HTTP: Download Audio File Node",
+              "type": "string"
+            },
+            {
+              "id": "428984b6-b855-4d3f-98a4-b4bc01690171",
+              "name": "Video ID",
+              "value": "={{ $('Code: Extract Video ID').item.json.recordId }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2672,
+        112
+      ],
+      "id": "dcaeec55-2987-47fa-a04a-1c76335655ab",
+      "name": "Error: HTTP: Download Audio File Node"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7b9ab07d-2f4e-446c-9e36-35154e69c76e",
+              "name": "failedNode",
+              "value": "Transcribe a recording Node",
+              "type": "string"
+            },
+            {
+              "id": "428984b6-b855-4d3f-98a4-b4bc01690171",
+              "name": "Video ID",
+              "value": "={{ $('Code: Extract Video ID').item.json.recordId }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2880,
+        16
+      ],
+      "id": "db7ded00-7ff3-4be2-bb29-b5c147131fa8",
+      "name": "Error: Transcribe a recording Node"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are an expert viral content strategist specializing in repurposing long-form YouTube content into high-retention TikTok scripts.\n\nYour task is to analyze the provided transcript and create a TikTok script that:\n1. Has a strong hook in the first 3 seconds to stop scrolling\n2. Delivers clear value or entertainment\n3. Includes a call-to-action\n4. Is optimized for TikTok's algorithm (fast-paced, engaging)\n5. Stays under 60 seconds reading time\n\nOutput ONLY valid JSON with this exact structure:\n{\n  \"hook\": \"Strong opening line that grabs attention immediately\",\n  \"script\": \"Full script with visual cues and timing notes\",\n  \"caption\": \"Engaging caption with relevant hashtags\",\n  \"visual_directions\": \"Brief notes for video editor on shots, text overlays, and effects\"\n}"
+            },
+            {
+              "content": "=Video Title: {{ $('Get a video').item.json.snippet.title }}\nVideo Duration: {{ $('Get a video').item.json.contentDetails.duration }}\nTranscript: {{ $json.text }}\n\nCreate a viral TikTok script based on this content. Focus on the most engaging or valuable moments. Make it authentic and actionable for the TikTok audience."
+            }
+          ]
+        },
+        "simplify": false,
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        3120,
+        -368
+      ],
+      "id": "087825b2-1cef-466e-8f68-6537ca0713cc",
+      "name": "OpenAI: Generate Twitter",
+      "credentials": {
+        "openAiApi": {
+          "id": "wtg8ft55EXZq35N7",
+          "name": "OpenAI account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7b9ab07d-2f4e-446c-9e36-35154e69c76e",
+              "name": "failedNode",
+              "value": "Error: OpenAI: Generate Twitter Node",
+              "type": "string"
+            },
+            {
+              "id": "428984b6-b855-4d3f-98a4-b4bc01690171",
+              "name": "Video ID",
+              "value": "={{ $('Code: Extract Video ID').item.json.recordId }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3392,
+        80
+      ],
+      "id": "dcabd098-3dd3-42d8-8588-b304236e8d8f",
+      "name": "Error: OpenAI: Generate Twitter Node"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7b9ab07d-2f4e-446c-9e36-35154e69c76e",
+              "name": "failedNode",
+              "value": "Error: Code: Parse AI Output Node",
+              "type": "string"
+            },
+            {
+              "id": "428984b6-b855-4d3f-98a4-b4bc01690171",
+              "name": "Video ID",
+              "value": "={{ $('Code: Extract Video ID').item.json.recordId }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3712,
+        64
+      ],
+      "id": "b7d6b012-660a-4c1e-bd09-077688b9f394",
+      "name": "Error: Code: Parse AI Output Node"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7b9ab07d-2f4e-446c-9e36-35154e69c76e",
+              "name": "failedNode",
+              "value": "Error: Airtable: Save Needs Review Node",
+              "type": "string"
+            },
+            {
+              "id": "428984b6-b855-4d3f-98a4-b4bc01690171",
+              "name": "Video ID",
+              "value": "={{ $('Code: Extract Video ID').item.json.recordId }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4000,
+        80
+      ],
+      "id": "dd351fca-01f8-4180-98b8-33a3594591ab",
+      "name": "Error: Airtable: Save Needs Review Node"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7b9ab07d-2f4e-446c-9e36-35154e69c76e",
+              "name": "failedNode",
+              "value": "Error: Slack: Notify Review Node",
+              "type": "string"
+            },
+            {
+              "id": "428984b6-b855-4d3f-98a4-b4bc01690171",
+              "name": "Video ID",
+              "value": "={{ $('Code: Extract Video ID').item.json.recordId }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4304,
+        16
+      ],
+      "id": "059f9b91-274d-4b2c-969e-daff3a1ff2a4",
+      "name": "Error: Slack: Notify Review Node"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a5e8137d-45a7-4cc7-9680-e309dfb858d3",
+              "leftValue": "={{ $json.snippet.publishedAt }}",
+              "rightValue": "",
+              "operator": {
+                "type": "dateTime",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1440,
+        -64
+      ],
+      "id": "b1ecca65-affa-4100-8282-ed5021a6a83a",
+      "name": "If1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Airtable: Find Ready",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Airtable: Find Ready": {
+      "main": [
+        [
+          {
+            "node": "If: Has Records?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If: Has Records?": {
+      "main": [
+        [
+          {
+            "node": "Loop: Process Videos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop: Process Videos": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Code: Extract Video ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Extract Video ID": {
+      "main": [
+        [
+          {
+            "node": "If: Valid Video ID?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If: Valid Video ID?": {
+      "main": [
+        [
+          {
+            "node": "Update record",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error: If: Valid Video ID? Node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update record": {
+      "main": [
+        [
+          {
+            "node": "Get a video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a video": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "HTTP: Initiate Download": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error: HTTP: Initiate Download Node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "HTTP Node (Check Progress)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Node (Check Progress)": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error: HTTP Node (Check Progress) Node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Download Audio File",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: Download Audio File": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error: HTTP: Download Audio File Node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording": {
+      "main": [
+        [
+          {
+            "node": "OpenAI: Generate Twitter",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error: Transcribe a recording Node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Parse AI Output": {
+      "main": [
+        [
+          {
+            "node": "Airtable: Save Needs Review",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error: Code: Parse AI Output Node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Airtable: Save Needs Review": {
+      "main": [
+        [
+          {
+            "node": "Slack: Notify Review",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error: Airtable: Save Needs Review Node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack: Notify Review": {
+      "main": [
+        [
+          {
+            "node": "Loop: Process Videos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error: Slack: Notify Review Node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge: Error Handler": {
+      "main": [
+        [
+          {
+            "node": "Airtable: Set Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Airtable: Set Error": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error: If: Valid Video ID? Node": {
+      "main": [
+        [
+          {
+            "node": "Merge: Error Handler",
+            "type": "main",
+            "index": 9
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Loop: Process Videos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI: Generate Twitter": {
+      "main": [
+        [
+          {
+            "node": "Code: Parse AI Output",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error: OpenAI: Generate Twitter Node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error: Slack: Notify Review Node": {
+      "main": [
+        [
+          {
+            "node": "Merge: Error Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error: Airtable: Save Needs Review Node": {
+      "main": [
+        [
+          {
+            "node": "Merge: Error Handler",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Error: Code: Parse AI Output Node": {
+      "main": [
+        [
+          {
+            "node": "Merge: Error Handler",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Error: OpenAI: Generate Twitter Node": {
+      "main": [
+        [
+          {
+            "node": "Merge: Error Handler",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Error: Transcribe a recording Node": {
+      "main": [
+        [
+          {
+            "node": "Merge: Error Handler",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Error: HTTP: Download Audio File Node": {
+      "main": [
+        [
+          {
+            "node": "Merge: Error Handler",
+            "type": "main",
+            "index": 5
+          }
+        ]
+      ]
+    },
+    "Error: HTTP Node (Check Progress) Node": {
+      "main": [
+        [
+          {
+            "node": "Merge: Error Handler",
+            "type": "main",
+            "index": 6
+          }
+        ]
+      ]
+    },
+    "Error: HTTP: Initiate Download Node": {
+      "main": [
+        [
+          {
+            "node": "Merge: Error Handler",
+            "type": "main",
+            "index": 7
+          }
+        ]
+      ]
+    },
+    "Error: Get a video Node": {
+      "main": [
+        [
+          {
+            "node": "Merge: Error Handler",
+            "type": "main",
+            "index": 8
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Initiate Download",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error: Get a video Node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7ab0c5df-b9cd-4d2c-bbab-454ac2e4df68",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "953a1f57a87c292d04865ddcf47377bcf4f3cc4b035326b7099a500d3a353f2b"
+  },
+  "id": "W26s0KYf8r5zo7JE",
+  "tags": []
+}

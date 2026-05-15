@@ -1,0 +1,1522 @@
+{
+  "name": "Twitter Upload Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -480,
+        0
+      ],
+      "id": "ff423237-d226-4711-a968-d69e8945d0cc",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "app46sXoEiX7YAKch",
+          "mode": "list",
+          "cachedResultName": "n8n Repurposing",
+          "cachedResultUrl": "https://airtable.com/app46sXoEiX7YAKch"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblgVf2IYeuhm6Lid",
+          "mode": "list",
+          "cachedResultName": "Videos",
+          "cachedResultUrl": "https://airtable.com/app46sXoEiX7YAKch/tblgVf2IYeuhm6Lid"
+        },
+        "filterByFormula": "{Status} = 'Upload'",
+        "returnAll": false,
+        "limit": 5,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        -272,
+        0
+      ],
+      "id": "3d10d839-3e81-4b3d-8e12-4254eaf3dab9",
+      "name": "Airtable: Find Upload",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "29BG3X6OXYvjwAAP",
+          "name": "n8n Repurposing"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f6317496-44df-4670-8d58-9a145c0c12a3",
+              "leftValue": "={{ $json.fields['Twitter Script'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -64,
+        0
+      ],
+      "id": "34709583-442b-4ba0-83e9-213c02a88c6b",
+      "name": "If: Has Records?"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        96,
+        -288
+      ],
+      "id": "9924b291-29e9-4706-8511-0bd7c010d3bf",
+      "name": "Loop: Publish Tweets"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "app46sXoEiX7YAKch",
+          "mode": "list",
+          "cachedResultName": "n8n Repurposing",
+          "cachedResultUrl": "https://airtable.com/app46sXoEiX7YAKch"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblgVf2IYeuhm6Lid",
+          "mode": "list",
+          "cachedResultName": "Videos",
+          "cachedResultUrl": "https://airtable.com/app46sXoEiX7YAKch/tblgVf2IYeuhm6Lid"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Video ID": "={{ $('Airtable: Find Upload').item.json.id }}",
+            "Status": "Publishing"
+          },
+          "matchingColumns": [
+            "Video ID"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Video ID",
+              "displayName": "Video ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "YouTube URL",
+              "displayName": "YouTube URL",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Ready",
+                  "value": "Ready"
+                },
+                {
+                  "name": "Processing",
+                  "value": "Processing"
+                },
+                {
+                  "name": "Needs Review",
+                  "value": "Needs Review"
+                },
+                {
+                  "name": "Upload",
+                  "value": "Upload"
+                },
+                {
+                  "name": "Publishing",
+                  "value": "Publishing"
+                },
+                {
+                  "name": "Error",
+                  "value": "Error"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Twitter Script",
+              "displayName": "Twitter Script",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Twitter Caption",
+              "displayName": "Twitter Caption",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Twitter Hook",
+              "displayName": "Twitter Hook",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Twitter Post URL",
+              "displayName": "Twitter Post URL",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Error Message",
+              "displayName": "Error Message",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Last Updated",
+              "displayName": "Last Updated",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        352,
+        -272
+      ],
+      "id": "4d12ff3b-3207-4bbd-8ae0-c4b3012cc421",
+      "name": "Airtable: Lock",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "29BG3X6OXYvjwAAP",
+          "name": "n8n Repurposing"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "uploadText",
+        "user": "Kevyntester1",
+        "platform": [
+          "x"
+        ],
+        "title": "={{ $json.fields['Twitter Hook'] }}\n{{ $json.fields['Twitter Script'] }}\n{{ $json.fields['Twitter Caption'] }}\n🔗 Watch full video: {{ $json.fields['YouTube URL'] }}",
+        "xTitle": "=",
+        "uploadAsync": false,
+        "xPollReplySettings": "everyone"
+      },
+      "type": "n8n-nodes-upload-post.uploadPost",
+      "typeVersion": 1,
+      "position": [
+        576,
+        -272
+      ],
+      "id": "11ae0a8a-1b84-42f5-82b3-0ff9bbbacd39",
+      "name": "Upload-Post: Create Twitter Post",
+      "credentials": {
+        "uploadPostApi": {
+          "id": "3c31CoZ3b9hesXy9",
+          "name": "Upload Post account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  const results = item.json.results || [];\n  const result = results[0] || {};\n  \n  return {\n    json: {\n      recordId: item.json.recordId || item.json.id, // Preserve Airtable record ID\n      postUrl: result.post_url || '',\n      postId: result.platform_post_id || '',\n      success: result.success === true,\n      errorMessage: result.error_message || null\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        832,
+        -272
+      ],
+      "id": "59bc50d5-9782-488f-8245-dc7a5e91f792",
+      "name": "Code: Extract Post URL",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "app46sXoEiX7YAKch",
+          "mode": "list",
+          "cachedResultName": "n8n Repurposing",
+          "cachedResultUrl": "https://airtable.com/app46sXoEiX7YAKch"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblgVf2IYeuhm6Lid",
+          "mode": "list",
+          "cachedResultName": "Videos",
+          "cachedResultUrl": "https://airtable.com/app46sXoEiX7YAKch/tblgVf2IYeuhm6Lid"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Video ID": "={{ $('Airtable: Lock').item.json.id }}",
+            "Status": "Published",
+            "Twitter Post URL": "={{ $json.postUrl }}"
+          },
+          "matchingColumns": [
+            "Video ID"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Video ID",
+              "displayName": "Video ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "YouTube URL",
+              "displayName": "YouTube URL",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Ready",
+                  "value": "Ready"
+                },
+                {
+                  "name": "Processing",
+                  "value": "Processing"
+                },
+                {
+                  "name": "Needs Review",
+                  "value": "Needs Review"
+                },
+                {
+                  "name": "Upload",
+                  "value": "Upload"
+                },
+                {
+                  "name": "Publishing",
+                  "value": "Publishing"
+                },
+                {
+                  "name": "Error",
+                  "value": "Error"
+                },
+                {
+                  "name": "Published",
+                  "value": "Published"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Twitter Script",
+              "displayName": "Twitter Script",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Twitter Caption",
+              "displayName": "Twitter Caption",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Twitter Hook",
+              "displayName": "Twitter Hook",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Twitter Post URL",
+              "displayName": "Twitter Post URL",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Error Message",
+              "displayName": "Error Message",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Last Updated",
+              "displayName": "Last Updated",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        1328,
+        -288
+      ],
+      "id": "875d40a3-1a07-4d07-869b-31551c212f79",
+      "name": "Airtable: Save Published",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "29BG3X6OXYvjwAAP",
+          "name": "n8n Repurposing"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0B06CLFCKH",
+          "mode": "list",
+          "cachedResultName": "published-post-human-review"
+        },
+        "text": "=✅ Twitter Post Published Successfully!\n\n📺 Title: {{ $json.fields.Title }}\n🐦 Tweet: {{ $json.fields['Twitter Post URL'] }}\n🔗 Airtable: https://airtable.com/app46sXoEiX7YAKch/tblgVf2IYeuhm6Lid/{{ $json.id }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        1568,
+        -288
+      ],
+      "id": "9e517d7f-1dbd-49fe-8c9a-5722113f888e",
+      "name": "Send a message",
+      "webhookId": "f320dbd4-20be-481b-889f-892e491c3489",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "87ePrDPovzvsfZ9h",
+          "name": "Repurposing"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        144,
+        96
+      ],
+      "id": "c95a8b09-eadd-41cf-a5db-8aca5393d3b8",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8fc59ff3-2a7e-45dd-b281-f6e2507258e2",
+              "name": "failedNode",
+              "value": "Error: Airtable: Lock Node",
+              "type": "string"
+            },
+            {
+              "id": "80952bd8-6f1e-4a76-a9d9-207c72b189c4",
+              "name": "recordId",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        352,
+        -448
+      ],
+      "id": "29c03dec-d001-4fb3-80b0-d9cb0bdc7055",
+      "name": "Error: Airtable: Lock"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8fc59ff3-2a7e-45dd-b281-f6e2507258e2",
+              "name": "failedNode",
+              "value": "Error: Upload-Post: Create Twitter Post Node",
+              "type": "string"
+            },
+            {
+              "id": "80952bd8-6f1e-4a76-a9d9-207c72b189c4",
+              "name": "recordId",
+              "value": "={{ $('Airtable: Lock').item.json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        576,
+        -448
+      ],
+      "id": "cecf04b2-145b-476c-bf1d-c53c476fc469",
+      "name": "Error: Upload-Post: Create Twitter Post"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8fc59ff3-2a7e-45dd-b281-f6e2507258e2",
+              "name": "failedNode",
+              "value": "Error: Code: Extract Post URL Node",
+              "type": "string"
+            },
+            {
+              "id": "80952bd8-6f1e-4a76-a9d9-207c72b189c4",
+              "name": "recordId",
+              "value": "={{ $('Airtable: Lock').item.json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        832,
+        -448
+      ],
+      "id": "9df21da7-bc41-4b68-891c-f17fcd0752b7",
+      "name": "Error: Code: Extract Post URL"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8fc59ff3-2a7e-45dd-b281-f6e2507258e2",
+              "name": "failedNode",
+              "value": "Error: Airtable: Save Published Node",
+              "type": "string"
+            },
+            {
+              "id": "80952bd8-6f1e-4a76-a9d9-207c72b189c4",
+              "name": "recordId",
+              "value": "={{ $('Airtable: Lock').item.json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1328,
+        -464
+      ],
+      "id": "93d255ed-86e1-40f7-920f-3af785e1c1d3",
+      "name": "Error: Airtable: Save Published"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8fc59ff3-2a7e-45dd-b281-f6e2507258e2",
+              "name": "failedNode",
+              "value": "Error: Send a message Node",
+              "type": "string"
+            },
+            {
+              "id": "80952bd8-6f1e-4a76-a9d9-207c72b189c4",
+              "name": "recordId",
+              "value": "={{ $('Airtable: Lock').item.json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1568,
+        -464
+      ],
+      "id": "475540ad-264f-4d7e-b3b4-fd4fc9fe61fb",
+      "name": "Error: Send a message"
+    },
+    {
+      "parameters": {
+        "numberInputs": 5
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1664,
+        -848
+      ],
+      "id": "ab9b752d-2502-4a15-b89d-f5d2d531bcbd",
+      "name": "Merge: Error Handler"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c894db5f-f27c-4940-bf65-820cec94b43e",
+              "leftValue": "={{ $json.success }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1040,
+        -272
+      ],
+      "id": "2674e066-b8b4-4e7d-afb0-ba178d475742",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "app46sXoEiX7YAKch",
+          "mode": "list",
+          "cachedResultName": "n8n Repurposing",
+          "cachedResultUrl": "https://airtable.com/app46sXoEiX7YAKch"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblgVf2IYeuhm6Lid",
+          "mode": "list",
+          "cachedResultName": "Videos",
+          "cachedResultUrl": "https://airtable.com/app46sXoEiX7YAKch/tblgVf2IYeuhm6Lid"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Video ID": "={{ $json.recordId }}",
+            "Status": "Error",
+            "Error Message": "={{ $json.failedNode }}"
+          },
+          "matchingColumns": [
+            "Video ID"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Video ID",
+              "displayName": "Video ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "YouTube URL",
+              "displayName": "YouTube URL",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Ready",
+                  "value": "Ready"
+                },
+                {
+                  "name": "Processing",
+                  "value": "Processing"
+                },
+                {
+                  "name": "Needs Review",
+                  "value": "Needs Review"
+                },
+                {
+                  "name": "Upload",
+                  "value": "Upload"
+                },
+                {
+                  "name": "Publishing",
+                  "value": "Publishing"
+                },
+                {
+                  "name": "Error",
+                  "value": "Error"
+                },
+                {
+                  "name": "Published",
+                  "value": "Published"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Twitter Script",
+              "displayName": "Twitter Script",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Twitter Caption",
+              "displayName": "Twitter Caption",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Twitter Hook",
+              "displayName": "Twitter Hook",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Twitter Post URL",
+              "displayName": "Twitter Post URL",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Error Message",
+              "displayName": "Error Message",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Last Updated",
+              "displayName": "Last Updated",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        1856,
+        -800
+      ],
+      "id": "1ed5c0a0-8ccc-40e6-8b2b-d139eb1ef975",
+      "name": "Airtable: Set Error",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "29BG3X6OXYvjwAAP",
+          "name": "n8n Repurposing"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0B0JE3L9D3",
+          "mode": "list",
+          "cachedResultName": "repurposing-human-review"
+        },
+        "text": "=❌ Workflow B Failed!\n\n📺 Title: {{ $json.fields.Title || 'Unknown' }}\n📍 Failed Node: {{ $json.failedNode || 'Unknown' }}\n🔗 Airtable: https://airtable.com/app46sXoEiX7YAKch/tblgVf2IYeuhm6Lid/{{ $json.id }}\n\n💡 Fix the issue and reset Status to 'Upload' to retry.",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        2064,
+        -800
+      ],
+      "id": "3112a323-9730-4d49-8aea-8e55c523561b",
+      "name": "Slack: Alert Error",
+      "webhookId": "76418be8-d89e-4aed-b72a-4fcae7b98b31",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "87ePrDPovzvsfZ9h",
+          "name": "Repurposing"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Schedule Trigger": [
+      {
+        "json": {
+          "timestamp": "2026-04-30T15:06:45.463+08:00",
+          "Readable date": "April 30th 2026, 3:06:45 pm",
+          "Readable time": "3:06:45 pm",
+          "Day of week": "Thursday",
+          "Year": "2026",
+          "Month": "April",
+          "Day of month": "30",
+          "Hour": "15",
+          "Minute": "06",
+          "Second": "45",
+          "Timezone": "Asia/Singapore (UTC+08:00)"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Airtable: Find Upload": [
+      {
+        "json": {
+          "id": "recdSnp25kYh30AEL",
+          "createdTime": "2026-04-29T09:53:41.000Z",
+          "fields": {
+            "YouTube URL": "https://www.youtube.com/watch?v=KX9iRnMU-_8",
+            "Twitter Caption": "Transform your trash into treasure! Ready to upcycle? 🌍💚 #DIY #Upcycling #Crafts #EcoFriendly #LifeHacks #SustainableLiving",
+            "Twitter Hook": "Stop throwing this away! Transform your trash into treasure!",
+            "Title": "Stop Throwing This Away! 13 Brilliant Trash Transformations",
+            "Twitter Script": "🎉 Did you know you can turn your old trash into cool crafts? Let's dive into some genius recycling hacks! 🚀 \n\nFirst up, that eggnog container you thought was junk? 🥚💚 Fill it with a plant for a stunning DIY planter! Just cut it, scrunch it, and glue it all together! 🌿✨ \n\nNext, don't toss those yogurt cups! Use them as paint palettes! 🎨 Just put a bit of paint inside and let your kids create! 🎉 \n\nAnd what about those mesh bags from oranges? 🍊  Transform them into flower frogs! Just cut them, put them on a mason jar, and voilà—perfect flower arrangements! 🌼💐 \n\nFinally, ever thought about using toilet paper rolls? 🎁🤯 Wrap them up with some pretty paper and fill with treats for unique gift holders! 🎈🎊 \n\nWanna see more cool upcycling hacks? Like, share, and comment which one you can't wait to try! 👇✨",
+            "Status": "Upload",
+            "Video ID": "recdSnp25kYh30AEL",
+            "Last Updated": "2026-04-29T14:51:16.000Z"
+          }
+        },
+        "pairedItem": [
+          {
+            "item": 0
+          }
+        ]
+      }
+    ],
+    "Airtable: Lock": [
+      {
+        "json": {
+          "id": "recdSnp25kYh30AEL",
+          "createdTime": "2026-04-29T09:53:41.000Z",
+          "fields": {
+            "YouTube URL": "https://www.youtube.com/watch?v=KX9iRnMU-_8",
+            "Twitter Caption": "Transform your trash into treasure! Ready to upcycle? 🌍💚 #DIY #Upcycling #Crafts #EcoFriendly #LifeHacks #SustainableLiving",
+            "Twitter Hook": "Stop throwing this away! Transform your trash into treasure!",
+            "Title": "Stop Throwing This Away! 13 Brilliant Trash Transformations",
+            "Twitter Script": "🎉 Did you know you can turn your old trash into cool crafts? Let's dive into some genius recycling hacks! 🚀 \n\nFirst up, that eggnog container you thought was junk? 🥚💚 Fill it with a plant for a stunning DIY planter! Just cut it, scrunch it, and glue it all together! 🌿✨ \n\nNext, don't toss those yogurt cups! Use them as paint palettes! 🎨 Just put a bit of paint inside and let your kids create! 🎉 \n\nAnd what about those mesh bags from oranges? 🍊  Transform them into flower frogs! Just cut them, put them on a mason jar, and voilà—perfect flower arrangements! 🌼💐 \n\nFinally, ever thought about using toilet paper rolls? 🎁🤯 Wrap them up with some pretty paper and fill with treats for unique gift holders! 🎈🎊 \n\nWanna see more cool upcycling hacks? Like, share, and comment which one you can't wait to try! 👇✨",
+            "Status": "Publishing",
+            "Video ID": "recdSnp25kYh30AEL",
+            "Last Updated": "2026-04-30T07:12:06.000Z"
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Upload-Post: Create Twitter Post": [
+      {
+        "json": {
+          "status": "completed",
+          "completed": 1,
+          "total": 1,
+          "results": [
+            {
+              "user_email": "kevynalojepan01@gmail.com",
+              "profile_username": "Kevyntester1",
+              "platform": "x",
+              "media_type": "text",
+              "upload_timestamp": {
+                "$date": "2026-04-30T08:04:19.264Z"
+              },
+              "success": true,
+              "platform_post_id": "2049761745514684587",
+              "post_url": "https://x.com/KevynTester1/status/2049761745514684587",
+              "error_message": null,
+              "error_code": null,
+              "failure_stage": null,
+              "media_size_bytes": 1068,
+              "post_title": "Stop throwing this away! Transform your trash into treasure!\r\n🎉 Did you know you can turn your old trash into cool crafts? Let's dive into some genius recycling hacks! 🚀 \r\n\r\nFirst up, that eggnog container you thought was junk? 🥚💚 Fill it with a plant for a stunning DIY planter! Just cut it, scrunch it, and glue it all together! 🌿✨ \r\n\r\nNext, don't toss those yogurt cups! Use them as paint palettes! 🎨 Just put a bit of paint inside and let your kids create! 🎉 \r\n\r\nAnd what about those mesh bags from oranges? 🍊  Transform them into flower frogs! Just cut them, put them on a mason jar, and voilà—perfect flower arrangements! 🌼💐 \r\n\r\nFinally, ever thought about using toilet paper rolls? 🎁🤯 Wrap them up with some pretty paper and fill with treats for unique gift holders! 🎈🎊 \r\n\r\nWanna see more cool upcycling hacks? Like, share, and comment which one you can't wait to try! 👇✨\r\nTransform your trash into treasure! Ready to upcycle? 🌍💚 #DIY #Upcycling #Crafts #EcoFriendly #LifeHacks #SustainableLiving\r\n🔗 Watch full video: https://www.youtube.com/watch?v=KX9iRnMU-_8",
+              "post_caption": "Stop throwing this away! Transform your trash into treasure!\r\n🎉 Did you know you can turn your old trash into cool crafts? Let's dive into some genius recycling hacks! 🚀 \r\n\r\nFirst up, that eggnog container you thought was junk? 🥚💚 Fill it with a plant for a stunning DIY planter! Just cut it, scrunch it, and glue it all together! 🌿✨ \r\n\r\nNext, don't toss those yogurt cups! Use them as paint palettes! 🎨 Just put a bit of paint inside and let your kids create! 🎉 \r\n\r\nAnd what about those mesh bags from oranges? 🍊  Transform them into flower frogs! Just cut them, put them on a mason jar, and voilà—perfect flower arrangements! 🌼💐 \r\n\r\nFinally, ever thought about using toilet paper rolls? 🎁🤯 Wrap them up with some pretty paper and fill with treats for unique gift holders! 🎈🎊 \r\n\r\nWanna see more cool upcycling hacks? Like, share, and comment which one you can't wait to try! 👇✨\r\nTransform your trash into treasure! Ready to upcycle? 🌍💚 #DIY #Upcycling #Crafts #EcoFriendly #LifeHacks #SustainableLiving\r\n🔗 Watch full video: https://www.youtube.com/watch?v=KX9iRnMU-_8",
+              "is_async": true,
+              "dashboard": false,
+              "source": "api",
+              "video_was_transcoded": null,
+              "changes": null,
+              "prevalidation_metadata": null,
+              "target_linkedin_page_id": null,
+              "request_id": "098e5d15e99c48fd85bcd9f9cdcedf73",
+              "request_id_logs": "098e5d15e99c48fd85bcd9f9cdcedf73",
+              "job_id": "666fc93697484464a7a042cd970b49b4",
+              "request_total_platforms": 1
+            }
+          ],
+          "last_update": {
+            "$date": "2026-04-30T08:04:19.264Z"
+          },
+          "request_id": "098e5d15e99c48fd85bcd9f9cdcedf73"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Airtable: Save Published": [
+      {
+        "json": {
+          "id": "recdSnp25kYh30AEL",
+          "createdTime": "2026-04-29T09:53:41.000Z",
+          "fields": {
+            "YouTube URL": "https://www.youtube.com/watch?v=KX9iRnMU-_8",
+            "Twitter Caption": "Transform your trash into treasure! Ready to upcycle? 🌍💚 #DIY #Upcycling #Crafts #EcoFriendly #LifeHacks #SustainableLiving",
+            "Twitter Hook": "Stop throwing this away! Transform your trash into treasure!",
+            "Title": "Stop Throwing This Away! 13 Brilliant Trash Transformations",
+            "Twitter Script": "🎉 Did you know you can turn your old trash into cool crafts? Let's dive into some genius recycling hacks! 🚀 \n\nFirst up, that eggnog container you thought was junk? 🥚💚 Fill it with a plant for a stunning DIY planter! Just cut it, scrunch it, and glue it all together! 🌿✨ \n\nNext, don't toss those yogurt cups! Use them as paint palettes! 🎨 Just put a bit of paint inside and let your kids create! 🎉 \n\nAnd what about those mesh bags from oranges? 🍊  Transform them into flower frogs! Just cut them, put them on a mason jar, and voilà—perfect flower arrangements! 🌼💐 \n\nFinally, ever thought about using toilet paper rolls? 🎁🤯 Wrap them up with some pretty paper and fill with treats for unique gift holders! 🎈🎊 \n\nWanna see more cool upcycling hacks? Like, share, and comment which one you can't wait to try! 👇✨",
+            "Status": "Published",
+            "Video ID": "recdSnp25kYh30AEL",
+            "Last Updated": "2026-04-30T08:12:55.000Z",
+            "Twitter Post URL": "https://x.com/KevynTester1/status/2049761745514684587"
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Send a message": [
+      {
+        "json": {
+          "ok": true,
+          "channel": "C0B06CLFCKH",
+          "message": {
+            "user": "U0B0MS09QHG",
+            "type": "message",
+            "ts": "1777537166.636599",
+            "bot_id": "B0B1G6D0CJU",
+            "app_id": "A016X0AT6QL",
+            "text": ":white_check_mark: Twitter Post Published Successfully!\n\n:tv: Title: Stop Throwing This Away! 13 Brilliant Trash Transformations\n:bird: Tweet: <https://x.com/KevynTester1/status/2049761745514684587>\n:link: Airtable: <https://airtable.com/app46sXoEiX7YAKch/tblgVf2IYeuhm6Lid/recdSnp25kYh30AEL>\n_Automated with this <https://kevyntest4.app.n8n.cloud/workflow/bmWtXJCasIvrpDIV?utm_source=n8n-internal&amp;utm_medium=powered_by&amp;utm_campaign=n8n-nodes-base.slack_953a1f57a87c292d04865ddcf47377bcf4f3cc4b035326b7099a500d3a353f2b|n8n workflow>_",
+            "team": "T0B0RDXSCHJ",
+            "bot_profile": {
+              "id": "B0B1G6D0CJU",
+              "app_id": "A016X0AT6QL",
+              "name": "n8n.cloud",
+              "icons": {
+                "image_36": "https://avatars.slack-edge.com/2025-11-11/9894814927220_b1da99c80f22031c7ca9_36.png",
+                "image_48": "https://avatars.slack-edge.com/2025-11-11/9894814927220_b1da99c80f22031c7ca9_48.png",
+                "image_72": "https://avatars.slack-edge.com/2025-11-11/9894814927220_b1da99c80f22031c7ca9_72.png"
+              },
+              "deleted": false,
+              "updated": 1777474048,
+              "team_id": "T0B0RDXSCHJ"
+            },
+            "blocks": [
+              {
+                "type": "rich_text",
+                "block_id": "eNO0",
+                "elements": [
+                  {
+                    "type": "rich_text_section",
+                    "elements": [
+                      {
+                        "type": "emoji",
+                        "name": "white_check_mark",
+                        "unicode": "2705"
+                      },
+                      {
+                        "type": "text",
+                        "text": " Twitter Post Published Successfully!\n\n"
+                      },
+                      {
+                        "type": "emoji",
+                        "name": "tv",
+                        "unicode": "1f4fa"
+                      },
+                      {
+                        "type": "text",
+                        "text": " Title: Stop Throwing This Away! 13 Brilliant Trash Transformations\n"
+                      },
+                      {
+                        "type": "emoji",
+                        "name": "bird",
+                        "unicode": "1f426"
+                      },
+                      {
+                        "type": "text",
+                        "text": " Tweet: "
+                      },
+                      {
+                        "type": "link",
+                        "url": "https://x.com/KevynTester1/status/2049761745514684587"
+                      },
+                      {
+                        "type": "text",
+                        "text": "\n"
+                      },
+                      {
+                        "type": "emoji",
+                        "name": "link",
+                        "unicode": "1f517"
+                      },
+                      {
+                        "type": "text",
+                        "text": " Airtable: "
+                      },
+                      {
+                        "type": "link",
+                        "url": "https://airtable.com/app46sXoEiX7YAKch/tblgVf2IYeuhm6Lid/recdSnp25kYh30AEL"
+                      },
+                      {
+                        "type": "text",
+                        "text": "\n"
+                      },
+                      {
+                        "type": "text",
+                        "text": "Automated with this ",
+                        "style": {
+                          "italic": true
+                        }
+                      },
+                      {
+                        "type": "link",
+                        "url": "https://kevyntest4.app.n8n.cloud/workflow/bmWtXJCasIvrpDIV?utm_source=n8n-internal&amp;utm_medium=powered_by&amp;utm_campaign=n8n-nodes-base.slack_953a1f57a87c292d04865ddcf47377bcf4f3cc4b035326b7099a500d3a353f2b",
+                        "text": "n8n workflow",
+                        "style": {
+                          "italic": true
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "message_timestamp": "1777537166.636599"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Code: Extract Post URL": [
+      {
+        "json": {
+          "postUrl": "https://x.com/KevynTester1/status/2049761745514684587",
+          "postId": "2049761745514684587",
+          "success": false,
+          "errorMessage": null
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Airtable: Find Upload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Airtable: Find Upload": {
+      "main": [
+        [
+          {
+            "node": "If: Has Records?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If: Has Records?": {
+      "main": [
+        [
+          {
+            "node": "Loop: Publish Tweets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop: Publish Tweets": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Airtable: Lock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Airtable: Lock": {
+      "main": [
+        [
+          {
+            "node": "Upload-Post: Create Twitter Post",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error: Airtable: Lock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload-Post: Create Twitter Post": {
+      "main": [
+        [
+          {
+            "node": "Code: Extract Post URL",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error: Upload-Post: Create Twitter Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Extract Post URL": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Airtable: Save Published": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error: Airtable: Save Published",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Loop: Publish Tweets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error: Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error: Send a message": {
+      "main": [
+        [
+          {
+            "node": "Merge: Error Handler",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Error: Airtable: Save Published": {
+      "main": [
+        [
+          {
+            "node": "Merge: Error Handler",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Error: Code: Extract Post URL": {
+      "main": [
+        [
+          {
+            "node": "Merge: Error Handler",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Error: Upload-Post: Create Twitter Post": {
+      "main": [
+        [
+          {
+            "node": "Merge: Error Handler",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Error: Airtable: Lock": {
+      "main": [
+        [
+          {
+            "node": "Merge: Error Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge: Error Handler": {
+      "main": [
+        [
+          {
+            "node": "Airtable: Set Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Airtable: Save Published",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error: Code: Extract Post URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Airtable: Set Error": {
+      "main": [
+        [
+          {
+            "node": "Slack: Alert Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack: Alert Error": {
+      "main": [
+        [
+          {
+            "node": "Loop: Publish Tweets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "4a1d3a72-298e-4012-b51b-90c821705fb8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "953a1f57a87c292d04865ddcf47377bcf4f3cc4b035326b7099a500d3a353f2b"
+  },
+  "id": "bmWtXJCasIvrpDIV",
+  "tags": []
+}
