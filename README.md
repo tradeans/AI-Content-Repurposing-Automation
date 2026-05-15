@@ -6,7 +6,7 @@
 ---
 
 ## 🎥 Demo
-[🎥 Watch the 3-Minute Demo](https://drive.google.com/file/d/YOUR_DEMO_LINK/view?usp=drive_link)
+[🎥 Watch the 3-Minute Demo](https://drive.google.com/file/d/1m-P1GpPmLHIeX323Vk_eEFSra00PKpzL/view?usp=sharing)
 > *Click to watch the full workflow: YouTube → AI → Twitter → Slack.*
 
 ---
